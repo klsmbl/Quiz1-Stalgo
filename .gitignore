@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3-journal
+
+# Django
+*.log
+*.pot
+*.pyc
+*.pyo
+*.pyd
+venv/
+myvenv/
+.env
+.env.local
+
+# Node / React
+frontend/node_modules/
+frontend/build/
+frontend/.env
+frontend/.env.local
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,6 +1,6 @@
-import React from 'react'
-import { Row, Col, Card } from 'react-bootstrap'
-import { services } from '../data/dummyData'
+import React, { useEffect, useState } from 'react'
+import { Row, Col, Card, Alert, Spinner } from 'react-bootstrap'
+import api from '../api/client'
 // Using user-provided service photos (external URLs)
 const servicePhotos = [
   'https://static.wixstatic.com/media/11062b_0cc3d7ff67194760b9328156c82c1dcf~mv2.jpg/v1/fill/w_1905,h_484,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/11062b_0cc3d7ff67194760b9328156c82c1dcf~mv2.jpg',
@@ -10,6 +10,25 @@ const servicePhotos = [
 ]
 
 function Home() {
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const { data } = await api.get('/products/')
+        setProducts(data)
+      } catch (err) {
+        setError('Unable to load products right now.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchProducts()
+  }, [])
+
   return (
     <div id="home">
       <section id="hero" className="hero-banner rounded-3 mb-4">
@@ -33,21 +52,32 @@ function Home() {
 
       <section id="services" className="mb-4">
         <h2>Our Services</h2>
+        {loading && (
+          <div className="d-flex align-items-center gap-2 mb-3">
+            <Spinner animation="border" size="sm" />
+            <span>Loading products...</span>
+          </div>
+        )}
+        {error && <Alert variant="danger">{error}</Alert>}
         <Row>
-          {services.map((s, idx) => {
-              const img = servicePhotos[idx] || servicePhotos[0]
-              return (
-              <Col key={s.id} xs={12} md={4} className="mb-3">
+          {products.map((p, idx) => {
+            const img = servicePhotos[idx % servicePhotos.length]
+            const price = Number(p.price)
+            return (
+              <Col key={p.id} xs={12} md={4} className="mb-3">
                 <Card>
                   <Card.Img variant="top" src={img} className="service-img" />
                   <Card.Body>
-                    <Card.Title>{s.title}</Card.Title>
-                    <Card.Text>{s.summary}</Card.Text>
+                    <Card.Title>{p.name}</Card.Title>
+                    <Card.Text>{p.description}</Card.Text>
+                    <Card.Text className="fw-semibold">
+                      {Number.isFinite(price) ? `$${price.toFixed(2)}` : '—'}
+                    </Card.Text>
                   </Card.Body>
                 </Card>
               </Col>
-              )
-            })}
+            )
+          })}
         </Row>
       </section>
 
